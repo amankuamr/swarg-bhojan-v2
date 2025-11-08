@@ -59,6 +59,7 @@ const CheckoutPage = () => {
     const orderId = 'ORD-' + Date.now();
     const order = {
       id: orderId,
+      userId: state.userId || 'guest',
       items: state.items,
       total,
       customerInfo,
@@ -68,14 +69,28 @@ const CheckoutPage = () => {
       estimatedTime: deliveryTime === 'asap' ? '30-45 minutes' : '60-75 minutes',
     };
 
-    // Add order to context
+    // Add order to context and save to database
     addOrder(order);
+
+    // Also save to database
+    try {
+      await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(order),
+      });
+    } catch (error) {
+      console.error('Error saving order to database:', error);
+      // Order is still saved in local state, so user experience is not affected
+    }
 
     // Clear cart
     clearCart();
 
     // Redirect to confirmation
-    router.push(`/order-confirmation/₹{orderId}`);
+    router.push(`/order-confirmation/${orderId}`);
   };
 
   if (state.items.length === 0) {

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Search, Filter, Database, ChevronUp, ChevronDown, Package, Eye, Clock, CheckCircle, ChefHat, Truck, XCircle, Trash2 } from 'lucide-react';
+import { ArrowLeft, Search, Filter, Database, ChevronUp, ChevronDown, Package, Eye, Clock, CheckCircle, ChefHat, Truck, XCircle, Trash2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useCart } from '@/lib/cart-context';
 import { Badge } from '@/components/ui/badge';
@@ -175,7 +175,7 @@ const DatabasePage = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs defaultValue="products" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-8">
+          <TabsList className="grid w-full grid-cols-3 mb-8">
             <TabsTrigger value="products" className="flex items-center space-x-2">
               <Database className="h-4 w-4" />
               <span>Products</span>
@@ -183,6 +183,10 @@ const DatabasePage = () => {
             <TabsTrigger value="orders" className="flex items-center space-x-2">
               <Package className="h-4 w-4" />
               <span>Orders</span>
+            </TabsTrigger>
+            <TabsTrigger value="users" className="flex items-center space-x-2">
+              <Users className="h-4 w-4" />
+              <span>Users</span>
             </TabsTrigger>
           </TabsList>
 
@@ -496,6 +500,28 @@ const DatabasePage = () => {
                     <p className="text-gray-500">Orders will appear here once customers place them.</p>
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="users">
+            <Card className="shadow-xl border-0 bg-white/95 backdrop-blur-sm">
+              <CardHeader className="bg-gradient-to-r from-purple-50 to-violet-50">
+                <CardTitle className="text-lg text-gray-900">Users Database</CardTitle>
+                <CardDescription>View and manage all registered users</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <Users className="h-16 w-16 text-purple-300 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">Users Management</h3>
+                  <p className="text-gray-600 mb-6">Detailed user management interface</p>
+                  <Link href="/admin/database/users">
+                    <Button className="bg-gradient-to-r from-purple-500 to-violet-500 hover:from-purple-600 hover:to-violet-600 text-white">
+                      <Users className="h-4 w-4 mr-2" />
+                      Open Users Panel
+                    </Button>
+                  </Link>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

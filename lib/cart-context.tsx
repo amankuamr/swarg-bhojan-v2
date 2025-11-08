@@ -12,6 +12,7 @@ export interface CartItem {
 
 export interface Order {
   id: string;
+  userId: string;
   items: CartItem[];
   total: number;
   customerInfo: {
@@ -30,6 +31,7 @@ interface CartState {
   items: CartItem[];
   total: number;
   orders: Order[];
+  userId: string | null;
 }
 
 type CartAction =
@@ -40,12 +42,14 @@ type CartAction =
   | { type: 'ADD_ORDER'; payload: Order }
   | { type: 'UPDATE_ORDER_STATUS'; payload: { orderId: string; status: Order['status'] } }
   | { type: 'DELETE_ORDER'; payload: string }
+  | { type: 'SET_USER'; payload: string | null }
   | { type: 'LOAD_STATE'; payload: CartState };
 
 const initialState: CartState = {
   items: [],
   total: 0,
   orders: [],
+  userId: null,
 };
 
 function cartReducer(state: CartState, action: CartAction): CartState {
@@ -113,6 +117,15 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         orders: state.orders.filter(order => order.id !== action.payload)
       };
 
+    case 'SET_USER':
+      return {
+        ...state,
+        userId: action.payload,
+        // Clear cart when user changes, but keep orders for admin view
+        items: action.payload === null ? [] : state.items,
+        total: action.payload === null ? 0 : state.total,
+      };
+
     case 'LOAD_STATE':
       return action.payload;
 
@@ -130,6 +143,7 @@ interface CartContextType {
   addOrder: (order: Order) => void;
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
   deleteOrder: (orderId: string) => void;
+  setUser: (userId: string | null) => void;
   getCartItemCount: () => number;
 }
 
@@ -156,6 +170,42 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('restaurant_cart_state', JSON.stringify(state));
   }, [state]);
 
+  // Listen for user authentication changes
+  useEffect(() => {
+    const handleAuthChange = () => {
+      // Check if user is authenticated
+      const token = localStorage.getItem('auth_token');
+      if (token) {
+        // User is logged in, update cart with user ID
+        fetch('/api/auth/verify', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.user) {
+            dispatch({ type: 'SET_USER', payload: String(data.user.id) });
+          }
+        })
+        .catch(() => {
+          dispatch({ type: 'SET_USER', payload: null });
+        });
+      } else {
+        // User is logged out
+        dispatch({ type: 'SET_USER', payload: null });
+      }
+    };
+
+    // Listen for storage changes (when auth token changes)
+    window.addEventListener('storage', handleAuthChange);
+
+    // Also check on mount
+    handleAuthChange();
+
+    return () => {
+      window.removeEventListener('storage', handleAuthChange);
+    };
+  }, []);
+
   const addItem = (item: Omit<CartItem, 'quantity'>) => {
     dispatch({ type: 'ADD_ITEM', payload: item });
   };
@@ -173,7 +223,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const addOrder = (order: Order) => {
-    dispatch({ type: 'ADD_ORDER', payload: order });
+    // Add userId to the order if not present
+    const orderWithUserId = {
+      ...order,
+      userId: state.userId || 'guest'
+    };
+    dispatch({ type: 'ADD_ORDER', payload: orderWithUserId });
   };
 
   const updateOrderStatus = (orderId: string, status: Order['status']) => {
@@ -182,6 +237,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const deleteOrder = (orderId: string) => {
     dispatch({ type: 'DELETE_ORDER', payload: orderId });
+  };
+
+  const setUser = (userId: string | null) => {
+    dispatch({ type: 'SET_USER', payload: userId });
   };
 
   const getCartItemCount = () => {
@@ -198,6 +257,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       addOrder,
       updateOrderStatus,
       deleteOrder,
+      setUser,
       getCartItemCount,
     }}>
       {children}

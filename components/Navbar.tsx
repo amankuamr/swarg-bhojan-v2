@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ShoppingCart, Utensils } from 'lucide-react';
+import { Menu, X, ShoppingCart, Utensils, User, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/lib/cart-context';
 
@@ -14,6 +14,7 @@ const Navbar = () => {
   const cartItemCount = getCartItemCount();
   const router = useRouter();
   const pathname = usePathname();
+
 
   const navItems = [
     { name: 'Home', href: '#home' },
@@ -67,8 +68,9 @@ const Navbar = () => {
                 Admin
               </Button>
             </Link>
+
             <Link href="/cart">
-              <Button variant="outline" className="border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white mr-2 relative">
+              <Button variant="outline" className="border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white relative">
                 <ShoppingCart className="h-4 w-4 mr-2" />
                 Cart
                 {cartItemCount > 0 && (
@@ -78,10 +80,6 @@ const Navbar = () => {
                 )}
               </Button>
             </Link>
-            <Button className="bg-orange-500 hover:bg-orange-600 text-white">
-              <ShoppingCart className="h-4 w-4 mr-2" />
-              Order Now
-            </Button>
           </div>
 
           {/* Mobile menu button */}

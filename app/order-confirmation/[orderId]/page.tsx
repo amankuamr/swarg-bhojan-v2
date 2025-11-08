@@ -19,12 +19,29 @@ const OrderConfirmationPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Find the order in the orders array
-    const foundOrder = state.orders.find(o => o.id === orderId);
-    if (foundOrder) {
-      setOrder(foundOrder);
-    }
-    setLoading(false);
+    const loadOrder = async () => {
+      try {
+        // Try to find order in local state first
+        const foundOrder = state.orders.find(o => o.id === orderId);
+        if (foundOrder) {
+          setOrder(foundOrder);
+        } else {
+          // If not found locally, try to fetch from API
+          const response = await fetch('/api/orders');
+          const data = await response.json();
+          const apiOrder = data.orders?.find((o: any) => o.id === orderId);
+          if (apiOrder) {
+            setOrder(apiOrder);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading order:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadOrder();
   }, [orderId, state.orders]);
 
   if (loading) {

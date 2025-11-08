@@ -15,6 +15,29 @@ db.exec(`
     image_url TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS orders (
+    id TEXT PRIMARY KEY,
+    userId TEXT NOT NULL,
+    total REAL NOT NULL,
+    customerInfo TEXT NOT NULL,
+    paymentMethod TEXT DEFAULT 'cod',
+    status TEXT DEFAULT 'confirmed',
+    createdAt TEXT NOT NULL,
+    estimatedTime TEXT DEFAULT '30-45 minutes'
+  );
+
+  CREATE TABLE IF NOT EXISTS order_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    orderId TEXT NOT NULL,
+    productId INTEGER NOT NULL,
+    productName TEXT NOT NULL,
+    productPrice REAL NOT NULL,
+    quantity INTEGER NOT NULL,
+    image_url TEXT,
+    FOREIGN KEY (orderId) REFERENCES orders (id) ON DELETE CASCADE,
+    FOREIGN KEY (productId) REFERENCES products (id)
+  );
 `);
 
 // Insert sample data
